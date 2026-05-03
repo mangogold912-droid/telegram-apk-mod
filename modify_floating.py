@@ -1,6 +1,6 @@
 import os
 
-smali_path = '/root/reverse/telegram_decoded/smali_classes4/org/telegram/ui/LaunchActivity.smali'
+smali_path = os.path.join(os.getcwd(), 'telegram_decoded', 'smali_classes4', 'org', 'telegram', 'ui', 'LaunchActivity.smali')
 
 with open(smali_path, 'r') as f:
     lines = f.readlines()
