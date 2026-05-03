@@ -1,0 +1,49 @@
+name: Build Floating Button APK
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install apktool
+        run: |
+          sudo wget -q "https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar" -O /opt/apktool.jar
+
+      - name: Download Telegram APK
+        run: wget -q "https://telegram.org/dl/android/apk" -O telegram.apk
+
+      - name: Decompile APK
+        run: java -jar /opt/apktool.jar d telegram.apk -o telegram_decoded
+
+      - name: Modify smali (Floating Button)
+        run: python3 modify_floating.py
+
+      - name: Rebuild APK
+        run: java -jar /opt/apktool.jar b telegram_decoded -o telegram_floating.unsigned.apk
+
+      - name: Generate debug keystore
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Sign APK
+        run: |
+          jarsigner -verbose -keystore debug.keystore -storepass android -keypass android telegram_floating.unsigned.apk androiddebugkey
+          mv telegram_floating.unsigned.apk telegram_floating.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-floating-button-apk
+          path: telegram_floating.apk
+          retention-days: 7

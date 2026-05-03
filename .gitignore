@@ -1,0 +1,5 @@
+*.apk
+telegram_decoded/
+temp_apk/
+so_analysis/*.so
+debug.keystore
